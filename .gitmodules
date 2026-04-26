@@ -1,0 +1,6 @@
+[submodule "client"]
+	path = client
+	url = https://github.com/kihan2518B/jonaru-client.git
+[submodule "modal"]
+	path = modal
+	url = git@github.com:kihan2518B/jonaru-modal.git

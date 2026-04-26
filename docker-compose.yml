@@ -1,0 +1,46 @@
+services:
+  backend:
+    build:
+      context: ./modal
+      dockerfile: dockerfile
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MODEL_PATH=models/best.pt
+      - CONF_THRESHOLD=0.35
+      - RED_LINE_X=150
+      - MAX_SESSIONS=100
+    volumes:
+      - ./modal/app:/app/app
+      - ./modal/models:/app/models
+    networks:
+      - vision-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_WS_URL=ws://localhost:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - vision-net
+    volumes:
+      # Hot reload: mount source, exclude node_modules and .next
+      - ./client/src:/app/src
+      - ./client/public:/app/public
+
+networks:
+  vision-net:
+    driver: bridge
